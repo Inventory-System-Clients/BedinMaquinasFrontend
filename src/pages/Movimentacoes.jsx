@@ -6,6 +6,7 @@ import { Footer } from "../components/Footer";
 import { PageHeader, AlertBox } from "../components/UIComponents";
 import { PageLoader } from "../components/Loading";
 import { useAuth } from "../contexts/AuthContext";
+import { AbasMovimentacoes } from "../components/rotasAno/AbasMovimentacoes";
 
 // Tela de Movimentações no formato da AgarraMais: escolhe a loja, aparecem as
 // máquinas dela com uma barrinha de andamento, e cada máquina guarda o que já
@@ -328,7 +329,10 @@ export function Movimentacoes() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
-  const [filtroLoja, setFiltroLoja] = useState("");
+  // ?loja=ID (vindo do checklist das Rotas do ano) já abre a loja.
+  const [filtroLoja, setFiltroLoja] = useState(
+    () => new URLSearchParams(location.search).get("loja") || "",
+  );
   const [dadosLoja, setDadosLoja] = useState(null);
   const [atualizacaoLoja, setAtualizacaoLoja] = useState(0);
 
@@ -961,6 +965,7 @@ export function Movimentacoes() {
             icon="🔄"
             action={null}
           />
+          <AbasMovimentacoes />
         </div>
 
         {error && (

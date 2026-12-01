@@ -28,6 +28,8 @@ const Produtos = lazy(() => import("./pages/Produtos").then(m => ({ default: m.P
 const ProdutoForm = lazy(() => import("./pages/ProdutoForm").then(m => ({ default: m.ProdutoForm })));
 const Movimentacoes = lazy(() => import("./pages/Movimentacoes").then(m => ({ default: m.Movimentacoes })));
 const LojasRoteiro = lazy(() => import("./pages/LojasRoteiro").then(m => ({ default: m.LojasRoteiro })));
+const RotasAno = lazy(() => import("./pages/RotasAno").then(m => ({ default: m.RotasAno })));
+const RotaAnoDetalhe = lazy(() => import("./pages/RotaAnoDetalhe").then(m => ({ default: m.RotaAnoDetalhe })));
 const MovimentacoesLoja = lazy(() => import("./pages/MovimentacoesLoja").then(m => ({ default: m.MovimentacoesLoja })));
 const ExecutarRoteiro = lazy(() => import("./pages/ExecutarRoteiro").then(m => ({ default: m.ExecutarRoteiro })));
 const Roteiros = lazy(() => import("./pages/Roteiros").then(m => ({ default: m.Roteiros })));
@@ -183,6 +185,23 @@ function AppRoutes() {
             element={
               <PrivateRoute>
                 <Movimentacoes />
+              </PrivateRoute>
+            }
+          />
+          {/* Rotas do ano (plano anual + checklist por loja) */}
+          <Route
+            path="/movimentacoes/rotas"
+            element={
+              <PrivateRoute>
+                <RotasAno />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/movimentacoes/rotas/:id"
+            element={
+              <PrivateRoute>
+                <RotaAnoDetalhe />
               </PrivateRoute>
             }
           />

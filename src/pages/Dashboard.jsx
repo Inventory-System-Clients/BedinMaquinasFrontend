@@ -13,6 +13,7 @@ import { Footer } from "../components/Footer";
 import { PageLoader } from "../components/Loading";
 import { Badge } from "../components/UIComponents";
 import { AlertaRoteirosPendentes } from "../components/AlertaRoteirosPendentes";
+import { AlertaRotasAno } from "../components/rotasAno/AlertaRotasAno";
 import { ManutencoesBadgeAlert } from "./ManutencoesBadgeAlert";
 import { useAuth } from "../contexts/AuthContext";
 import { CarrinhoWidget } from "../components/CarrinhoWidget";
@@ -1645,6 +1646,8 @@ export function Dashboard() {
       <Navbar />
       <AlertaRoteirosPendentes />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        {/* Rotas do ano: rota de hoje, tarefas combinadas para hoje e atrasadas */}
+        <AlertaRotasAno />
         {/* Alerta de manutenção urgente atribuída ao funcionário */}
         {manutencoesUrgentes.length > 0 && (
           <div className="mb-5 flex gap-3 rounded-2xl border border-red-200 bg-red-50 p-4 shadow-sm" role="alert">
