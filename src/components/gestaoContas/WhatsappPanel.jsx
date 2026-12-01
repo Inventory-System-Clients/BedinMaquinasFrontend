@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useAuth } from "../../contexts/AuthContext";
 import { Botao, Campo, Card, Dialogo, Rodape, StatCard, inputCls } from "./ui";
 import { confirmar, useAviso } from "./hooks";
-import { brl, dataBR, erroApi, gc, telefoneBR } from "./utils";
+import { ESCOPOS, brl, dataBR, erroApi, escopoFinanceiro, gc, telefoneBR } from "./utils";
 
 // Gestão de Contas → WhatsApp: conecta um número pelo QR Code (Evolution API, mesmo modelo
 // da GiraKids) e avisa os recebedores cadastrados das contas perto do vencimento e no dia.
@@ -58,6 +58,8 @@ export default function WhatsappPanel() {
   const [telefoneTeste, setTelefoneTeste] = useState("");
 
   const conectado = dados?.conexao?.estado === "open";
+  // A página remonta este painel ao trocar de lado, então o lado é fixo durante a vida dele.
+  const lado = ESCOPOS[escopoFinanceiro()].label;
   const qrVisivel = qr && !conectado;
 
   // Status + prévia. Enquanto o QR está na tela, confere a conexão a cada 4 s; senão a cada 30 s.
@@ -337,7 +339,11 @@ export default function WhatsappPanel() {
       </div>
 
       {/* Recebedores */}
-      <Card titulo="Quem recebe os avisos" acao={<Botao onClick={() => setDestinatario({ ...DESTINATARIO_VAZIO })}>＋ Cadastrar recebedor</Botao>}>
+      <Card titulo={`Quem recebe os avisos · ${lado}`} acao={<Botao onClick={() => setDestinatario({ ...DESTINATARIO_VAZIO })}>＋ Cadastrar recebedor</Botao>}>
+        <p className="mb-3 rounded-lg bg-gray-50 px-3 py-2 text-xs text-gray-600">
+          Estes recebedores são avisados só das contas de <strong>{lado}</strong>. O número que envia e a configuração dos avisos valem para os dois lados
+          (Bedin Máquinas e Particular); o mesmo celular pode ser cadastrado nos dois.
+        </p>
         {destinatarios.length === 0 ? (
           <p className="py-6 text-center text-sm text-gray-500">Nenhum recebedor cadastrado. Cadastre quem deve ser avisado das contas (ex.: dono, financeiro).</p>
         ) : (
