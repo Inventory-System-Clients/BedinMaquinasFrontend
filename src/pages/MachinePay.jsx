@@ -2041,8 +2041,17 @@ export function MachinePay() {
   const coletarAgora = async () => {
     setColetando(true);
     try {
-      await api.post("/machine-pay/monitor/coletar");
+      const { data } = await api.post("/machine-pay/monitor/coletar");
       setVersaoDados((v) => v + 1);
+      // Leitores novos viram máquinas no cadastro automaticamente (Bedin)
+      if (data?.maquinasCriadas > 0) {
+        Swal.fire({
+          icon: "success",
+          title: `${data.maquinasCriadas} máquina(s) cadastrada(s)`,
+          html: "Os leitores da Machine Pay que não tinham máquina no sistema foram cadastrados em <b>Máquinas</b>, já com o POS ID.<br/>Os que não casaram com uma loja ficaram na loja <b>“A definir (Machine Pay)”</b>: edite cada máquina para colocar a loja certa.",
+          confirmButtonColor: "#2457B1",
+        });
+      }
     } catch (error) {
       setErroResumo(mensagemErro(error, "Erro ao ler o painel Machine Pay"));
     } finally {
@@ -2107,7 +2116,7 @@ export function MachinePay() {
           }
         />
 
-        <LeitoresContaMachinePay />
+        <LeitoresContaMachinePay onCadastradas={() => setVersaoDados((v) => v + 1)} />
 
         {erroResumo && <AlertBox type="error" title="Problema" message={erroResumo} onClose={() => setErroResumo("")} />}
         {monitor && !monitor.configurado && (

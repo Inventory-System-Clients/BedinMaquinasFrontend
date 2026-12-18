@@ -1,10 +1,16 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import Swal from "sweetalert2";
 import api from "../services/api";
+import { useAuth } from "../contexts/AuthContext";
 
 // Leitores (POS) da conta Machine Pay da empresa e se já estão ligados a uma
-// máquina do sistema. Os que faltam podem ser cadastrados com o POS já preenchido.
-export function LeitoresContaMachinePay() {
+// máquina do sistema. Os que faltam viram máquinas com um clique (todos ou um a um),
+// já com POS ID e conta preenchidos; a leitura automática do monitor também cadastra.
+export function LeitoresContaMachinePay({ onCadastradas }) {
+  const { usuario } = useAuth();
+  const isAdmin = usuario?.role === "ADMIN";
+  const [cadastrando, setCadastrando] = useState(null); // "todos" | posId
   const [aberto, setAberto] = useState(false);
   const [dados, setDados] = useState(null);
   const [carregando, setCarregando] = useState(false);
@@ -27,6 +33,26 @@ export function LeitoresContaMachinePay() {
     const abrir = !aberto;
     setAberto(abrir);
     if (abrir && !dados) carregar();
+  };
+
+  const cadastrar = async (posIds) => {
+    setCadastrando(posIds ? posIds[0] : "todos");
+    setErro("");
+    try {
+      const { data } = await api.post("/machine-pay/conta/leitores/importar", posIds ? { posIds } : {});
+      await carregar();
+      onCadastradas?.();
+      Swal.fire({
+        icon: data.criadas?.length ? "success" : "info",
+        title: data.criadas?.length ? "Máquinas cadastradas" : "Nada novo",
+        text: data.mensagem,
+        confirmButtonColor: "#2457B1",
+      });
+    } catch (error) {
+      setErro(error.response?.data?.error || "Erro ao cadastrar os leitores como máquinas");
+    } finally {
+      setCadastrando(null);
+    }
   };
 
   const leitores = (dados?.leitores || []).filter((l) => !l.caixaLivre);
@@ -66,6 +92,22 @@ export function LeitoresContaMachinePay() {
                   🔄 Atualizar
                 </button>
               </p>
+              {isAdmin && semCadastro.length > 0 && (
+                <div className="mb-3 flex flex-col gap-2 rounded-xl bg-amber-50 p-3 text-sm text-amber-900 sm:flex-row sm:items-center sm:justify-between">
+                  <span>
+                    Cadastre os leitores sem máquina para a aba mostrar loja, código e histórico. Eles entram em <b>Máquinas</b> com o POS ID já
+                    preenchido.
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => cadastrar(null)}
+                    disabled={Boolean(cadastrando)}
+                    className="shrink-0 rounded-lg bg-[#2457B1] px-4 py-2 font-bold text-white hover:bg-[#1d4794] disabled:opacity-60"
+                  >
+                    {cadastrando === "todos" ? "Cadastrando..." : `➕ Cadastrar os ${semCadastro.length} como máquinas`}
+                  </button>
+                </div>
+              )}
               <div className="overflow-x-auto">
                 <table className="table-modern">
                   <thead>
@@ -87,15 +129,17 @@ export function LeitoresContaMachinePay() {
                             <Link to={`/maquinas/${leitor.maquina.id}`} className="text-primary font-semibold">
                               {leitor.maquina.nome || leitor.maquina.codigo}
                             </Link>
-                          ) : (
-                            <Link
-                              to={`/maquinas/nova?posId=${encodeURIComponent(leitor.posId)}&usrId=${encodeURIComponent(
-                                dados.conta?.usrId || "",
-                              )}&nome=${encodeURIComponent(leitor.nomePonto || "")}`}
-                              className="px-3 py-1 rounded-full text-xs font-bold bg-accent-yellow text-primary-dark"
+                          ) : isAdmin ? (
+                            <button
+                              type="button"
+                              onClick={() => cadastrar([leitor.posId])}
+                              disabled={Boolean(cadastrando)}
+                              className="px-3 py-1 rounded-full text-xs font-bold bg-accent-yellow text-primary-dark disabled:opacity-60"
                             >
-                              ➕ Cadastrar máquina
-                            </Link>
+                              {cadastrando === leitor.posId ? "Cadastrando..." : "➕ Cadastrar máquina"}
+                            </button>
+                          ) : (
+                            <span className="text-xs text-gray-500">sem máquina no sistema</span>
                           )}
                         </td>
                       </tr>
