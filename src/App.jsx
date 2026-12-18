@@ -36,6 +36,7 @@ const Roteiros = lazy(() => import("./pages/Roteiros").then(m => ({ default: m.R
 const GerenciarRoteiros = lazy(() => import("./pages/GerenciarRoteiros").then(m => ({ default: m.GerenciarRoteiros })));
 const Sangrias = lazy(() => import("./pages/Sangrias").then(m => ({ default: m.Sangrias })));
 const GestaoContas = lazy(() => import("./pages/GestaoContas").then(m => ({ default: m.GestaoContas })));
+const MachinePay = lazy(() => import("./pages/MachinePay").then(m => ({ default: m.MachinePay })));
 const Graficos = lazy(() => import("./pages/Graficos").then(m => ({ default: m.Graficos })));
 const Relatorios = lazy(() => import("./pages/Relatorios").then(m => ({ default: m.Relatorios })));
 const StyleGuide = lazy(() => import("./pages/StyleGuide").then(m => ({ default: m.StyleGuide })));
@@ -264,6 +265,15 @@ function AppRoutes() {
             }
           />
           <Route path="/financeiro/contas" element={<Navigate to="/financeiro" replace />} />
+          {/* Machine Pay: monitor dos leitores (mesmo modelo da LK Operação / Manda Bola) */}
+          <Route
+            path="/machine-pay"
+            element={
+              <PrivateRoute allowedRoles={["ADMIN", "FINANCEIRO"]}>
+                <MachinePay />
+              </PrivateRoute>
+            }
+          />
           <Route
             path="/graficos"
             element={

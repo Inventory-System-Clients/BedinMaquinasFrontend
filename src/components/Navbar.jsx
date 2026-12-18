@@ -14,6 +14,8 @@ const LINKS = [
   { to: "/produtos", label: "Produtos", icone: "tag" },
   // Financeiro = Gestão de Contas (contas a pagar/receber, bancos, fluxo de caixa, WhatsApp)
   { to: "/financeiro", label: "Financeiro", icone: "wallet", roles: ["ADMIN", "FINANCEIRO"] },
+  // Machine Pay: leitores online/offline, vendas, extratos, crédito remoto e devolução
+  { to: "/machine-pay", label: "Machine Pay", icone: "signal", roles: ["ADMIN", "FINANCEIRO"] },
   { to: "/graficos", label: "Gráficos", icone: "chart", roles: ["ADMIN"] },
   { to: "/relatorios", label: "Relatórios", icone: "file", roles: ["ADMIN"] },
   { to: "/usuarios", label: "Usuários", icone: "users", roles: ["ADMIN"] },
